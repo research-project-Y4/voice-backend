@@ -16,6 +16,11 @@ service_encoder = joblib.load(os.path.join(MODEL_DIR, "service_encoder_lr.joblib
 urgency_clf = joblib.load(os.path.join(MODEL_DIR, "urgency_classifier_lr.joblib"))
 urgency_encoder = joblib.load(os.path.join(MODEL_DIR, "urgency_encoder_lr.joblib"))
 
+# Ground truth label list, derived from the trained encoder so it can never
+# drift from what the classifier actually knows about (used to constrain the
+# vision model's service-type guess to the same closed vocabulary).
+SERVICE_TYPE_LABELS: list[str] = list(service_encoder.classes_)
+
 def predict(translated_text: str):
     # TURN translated text similar to trained vector
     vector = embedder.encode([translated_text])
